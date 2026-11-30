@@ -587,6 +587,10 @@
             "description": "If the pension scheme is qualifying for AE",
             "type": "boolean"
           },
+          "startsContributionsInNextFullPrp": {
+            "description": "When true, AE assessment uses the pay run period as PRP\r\nand contributions may start in the next full PRP after enrolment.",
+            "type": "boolean"
+          },
           "useSerRule": {
             "description": "If the roles within the pension scheme are assessed jointly",
             "type": "boolean"
@@ -656,7 +660,7 @@
             "$ref": "#/components/schemas/PayPeriods"
           },
           "payRunEndDate": {
-            "description": "The end date of the pay run",
+            "description": "The end date of the pay run, extended by any advanced periods. Together with\r\nStaffology.Model.AePeriod.PayRunStartDate this is the PRP used when assessing against a pension scheme that starts\r\ncontributions in the next full PRP, and the window used to check whether the employee is a leaver.",
             "format": "date",
             "type": "string"
           },
@@ -11683,6 +11687,10 @@
           "administrator": {
             "$ref": "#/components/schemas/Contract.PensionAdministratorRequest"
           },
+          "aeStartsContributionsInNextFullPrp": {
+            "description": "When true, first contribution starts in the first whole pay reference period\r\non or after the enrolment date.",
+            "type": "boolean"
+          },
           "bankDetails": {
             "$ref": "#/components/schemas/Contract.BankDetails"
           },
@@ -11831,6 +11839,10 @@
         "properties": {
           "administrator": {
             "$ref": "#/components/schemas/Contract.PensionAdministratorResponse"
+          },
+          "aeStartsContributionsInNextFullPrp": {
+            "description": "When true, first contribution starts in the first whole pay reference period\r\non or after the enrolment date.",
+            "type": "boolean"
           },
           "bankDetails": {
             "$ref": "#/components/schemas/Contract.BankDetails"
@@ -26973,7 +26985,8 @@
           "InvalidBankDetails",
           "DuplicateEmployee",
           "TeachersPensionAge",
-          "TeachersPensionMcrRoleIdMissing"
+          "TeachersPensionMcrRoleIdMissing",
+          "PensionMembershipMissing"
         ],
         "type": "string"
       },
@@ -30489,6 +30502,10 @@
           "administrator": {
             "$ref": "#/components/schemas/PensionAdministrator"
           },
+          "aeStartsContributionsInNextFullPrp": {
+            "description": "When true, first contribution starts in the first whole pay reference period\r\non or after the enrolment date.",
+            "type": "boolean"
+          },
           "bankDetails": {
             "$ref": "#/components/schemas/BankDetails"
           },
@@ -30791,6 +30808,10 @@
             "description": "[readonly] Any Additional Voluntary Contribution the Employee has chosen to make\r\nOtherwise it is set as 1.",
             "format": "double",
             "type": "number"
+          },
+          "aeStartsContributionsInNextFullPrp": {
+            "description": "[readonly] When true, first contribution starts in the first whole pay reference period\r\non or after the enrolment date (from PensionScheme.AeStartsContributionsInNextFullPrp).",
+            "type": "boolean"
           },
           "associatedEmployeeRoles": {
             "items": {
