@@ -11796,6 +11796,9 @@
           "subtractBasicRateTax": {
             "type": "boolean"
           },
+          "tierReassessmentRule": {
+            "$ref": "#/components/schemas/TierReassessmentRule"
+          },
           "tierablePayCalculationMethod": {
             "$ref": "#/components/schemas/TierablePayCalculationMethod"
           },
@@ -11948,6 +11951,9 @@
           },
           "subtractBasicRateTax": {
             "type": "boolean"
+          },
+          "tierReassessmentRule": {
+            "$ref": "#/components/schemas/TierReassessmentRule"
           },
           "tierablePayCalculationMethod": {
             "$ref": "#/components/schemas/TierablePayCalculationMethod"
@@ -30620,6 +30626,9 @@
           "subtractBasicRateTax": {
             "type": "boolean"
           },
+          "tierReassessmentRule": {
+            "$ref": "#/components/schemas/TierReassessmentRule"
+          },
           "tierablePayCalculationMethod": {
             "$ref": "#/components/schemas/TierablePayCalculationMethod"
           },
@@ -30817,6 +30826,11 @@
           "aeStartsContributionsInNextFullPrp": {
             "description": "[readonly] When true, first contribution starts in the first whole pay reference period\r\non or after the enrolment date (from PensionScheme.AeStartsContributionsInNextFullPrp).",
             "type": "boolean"
+          },
+          "assessedForcedTier": {
+            "description": "[readonly] Tier name from Auto assessment when tierable pay was greater than zero; copied to Staffology.Model.PensionSummary.ForcedTier on LGPS April-rule finalise.",
+            "nullable": true,
+            "type": "string"
           },
           "associatedEmployeeRoles": {
             "items": {
@@ -31029,6 +31043,9 @@
           "subtractedBasicRateTax": {
             "description": "[readonly] The SubtractedBasicRateTax applied from the PensionScheme SubtractBasicRateTax.",
             "type": "boolean"
+          },
+          "tierReassessmentRule": {
+            "$ref": "#/components/schemas/TierReassessmentRule"
           },
           "tierablePayCalculationMethod": {
             "$ref": "#/components/schemas/TierablePayCalculationMethod"
@@ -33807,6 +33824,13 @@
           }
         },
         "type": "object"
+      },
+      "TierReassessmentRule": {
+        "enum": [
+          "EachPayPeriod",
+          "FirstPayInTaxYear"
+        ],
+        "type": "string"
       },
       "TierablePayCalculationMethod": {
         "enum": [
