@@ -34232,6 +34232,12 @@
           "category": {
             "$ref": "#/components/schemas/UserCategory"
           },
+          "companyNumber": {
+            "description": "Companies House company number for the currently verified business name. Empty when unverified.\r\nPopulated only via product verification flows; not manually editable.",
+            "maxLength": 25,
+            "nullable": true,
+            "type": "string"
+          },
           "directDebitMandate": {
             "$ref": "#/components/schemas/DirectDebitMandate"
           },
@@ -35869,7 +35875,7 @@
     },
     "/account/profile": {
       "post": {
-        "description": "Updates your profile. Only Salutation, FirstName, LastName, JobType, JobTitle, TelephoneNumber, BusinessName, Industry, Address and DisplayPrefs fields are updated.",
+        "description": "Updates your profile. Only Salutation, FirstName, LastName, JobType, JobTitle, TelephoneNumber, BusinessName, Industry, Address and DisplayPrefs fields are updated.\r\nCompany Number may be set only as a side-effect of the product Companies House verification path (hidden field from official pick);\r\nfree-text business name changes clear Company Number. Direct Tenant user updates that include companyNumber are rejected.",
         "operationId": "ProfileAccount",
         "requestBody": {
           "content": {
@@ -82776,7 +82782,7 @@
         ]
       },
       "put": {
-        "description": "Set the details of a User that belongs to the Tenant",
+        "description": "Set the details of a User that belongs to the Tenant.\r\nCompany Number is not writable via this API — if the payload includes companyNumber it is ignored\r\n(same pattern as other non-editable fields). Free-text business name changes still clear a stored Company Number.",
         "operationId": "UpdateUserTenant",
         "parameters": [
           {
