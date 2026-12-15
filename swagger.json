@@ -2608,6 +2608,51 @@
         },
         "type": "object"
       },
+      "BureauDashboardSummary": {
+        "additionalProperties": false,
+        "description": "Summary stat card counts for the advanced bureau dashboard.",
+        "properties": {
+          "finalisedPayrollsAvailable": {
+            "type": "boolean"
+          },
+          "finalisedPayrollsCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "needsActionAvailable": {
+            "type": "boolean"
+          },
+          "needsActionCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "needsActionDueToday": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "needsActionOverdue": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "submissionIssuesAvailable": {
+            "type": "boolean"
+          },
+          "submissionIssuesCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalClients": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalClientsSubtitle": {
+            "description": "Squad label under Total Clients; set by Web.App, not the summary calculator.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "BureauEmployerComplianceStatusFilter": {
         "enum": [
           "AllStatuses",
@@ -2615,7 +2660,8 @@
           "Pending",
           "Overdue",
           "Failed",
-          "NotApplicable"
+          "NotApplicable",
+          "DueToday"
         ],
         "type": "string"
       },
@@ -2723,6 +2769,15 @@
           }
         },
         "type": "object"
+      },
+      "BureauSummaryCardFilter": {
+        "enum": [
+          "None",
+          "NeedsAction",
+          "SubmissionIssues",
+          "FinalisedPayrolls"
+        ],
+        "type": "string"
       },
       "CISSubContractorType": {
         "enum": [
@@ -4862,6 +4917,9 @@
           "pageSize": {
             "format": "int32",
             "type": "integer"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/BureauDashboardSummary"
           },
           "totalCount": {
             "format": "int32",
@@ -36442,102 +36500,106 @@
         "operationId": "EmployersPagedBureau",
         "parameters": [
           {
-            "description": "The Id of the Processor (User) you want to restrict the list to.",
             "in": "query",
-            "name": "processor",
+            "name": "Processor",
             "schema": {
               "format": "uuid",
               "type": "string"
             }
           },
           {
-            "description": "Restricts results to the specified tax year.",
             "in": "query",
-            "name": "taxYear",
+            "name": "TaxYear",
             "schema": {
               "$ref": "#/components/schemas/TaxYear"
             }
           },
           {
-            "description": "Filters by employer name, id, alternative id, or PAYE reference (minimum 3 characters).",
             "in": "query",
-            "name": "searchTerm",
+            "name": "SearchTerm",
             "schema": {
               "type": "string"
             }
           },
           {
-            "description": "When set, only rows with or without approvals enabled are returned.",
             "in": "query",
-            "name": "approvalsEnabled",
+            "name": "ApprovalsEnabled",
             "schema": {
               "type": "boolean"
             }
           },
           {
-            "description": "Zero-based page index.",
             "in": "query",
-            "name": "pageNum",
+            "name": "PageNum",
             "schema": {
               "format": "int32",
               "type": "integer"
             }
           },
           {
-            "description": "Number of rows per page.",
             "in": "query",
-            "name": "pageSize",
+            "name": "PageSize",
             "schema": {
               "format": "int32",
               "type": "integer"
             }
           },
           {
-            "description": "The column to sort by. Defaults to Name.",
             "in": "query",
-            "name": "sortBy",
+            "name": "SortBy",
             "schema": {
               "$ref": "#/components/schemas/BureauEmployerSortBy"
             }
           },
           {
-            "description": "True to sort descending. Defaults to ascending. Rows with no value for the sorted column are always listed last.",
             "in": "query",
-            "name": "sortDescending",
+            "name": "SortDescending",
             "schema": {
               "type": "boolean"
             }
           },
           {
-            "description": "Filters rows by deadline urgency (Overdue, Due today, Due soon).",
             "in": "query",
-            "name": "deadlineStatus",
+            "name": "DeadlineStatus",
             "schema": {
               "$ref": "#/components/schemas/BureauEmployerDeadlineStatusFilter"
             }
           },
           {
-            "description": "Filters rows by displayed current payroll stage.",
             "in": "query",
-            "name": "stage",
+            "name": "Stage",
             "schema": {
               "$ref": "#/components/schemas/BureauEmployerStageFilter"
             }
           },
           {
-            "description": "Filters rows by pay schedule frequency.",
             "in": "query",
-            "name": "schedule",
+            "name": "Schedule",
             "schema": {
               "$ref": "#/components/schemas/PayPeriods"
             }
           },
           {
-            "description": "Filters rows by aggregate compliance status.",
             "in": "query",
-            "name": "complianceStatus",
+            "name": "ComplianceStatus",
             "schema": {
               "$ref": "#/components/schemas/BureauEmployerComplianceStatusFilter"
+            }
+          },
+          {
+            "description": "Filters rows by the selected summary stat card.",
+            "in": "query",
+            "name": "SummaryCard",
+            "schema": {
+              "$ref": "#/components/schemas/BureauSummaryCardFilter"
+            }
+          },
+          {
+            "description": "Squad scope: omit for all squads, `unassigned`, or a payroll squad unique id.",
+            "in": "query",
+            "name": "Squad",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -36679,6 +36741,75 @@
           }
         },
         "summary": "List Allocated Processors",
+        "tags": [
+          "Bureau"
+        ]
+      }
+    },
+    "/bureau/squads": {
+      "get": {
+        "operationId": "GetDashboardSquadsBureau",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Item"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Payroll squads available in the bureau dashboard squad selector.",
+        "tags": [
+          "Bureau"
+        ]
+      }
+    },
+    "/bureau/usage-stats": {
+      "get": {
+        "description": "Returns usage statistics for all employers the logged in user has access to for the given date range.\r\nIf either date is not provided then the values default to the first and last day of the previous calendar month.",
+        "operationId": "UsageStatsBureau",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fromDate",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "toDate",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get beta bureau UsageStats report (live headcount figures). Legacy `/billing/usage-stats` is unchanged.",
         "tags": [
           "Bureau"
         ]
