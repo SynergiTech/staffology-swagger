@@ -60236,7 +60236,7 @@
     },
     "/employers/{employerId}/payrun/{taxYear}/{payPeriod}/{periodNumber}/processingnotes/{id}/thread": {
       "get": {
-        "description": "Bureau roles only. Requires Staffology.Model.Authorization.Permission.View on Staffology.Model.Authorization.PermissableEntity.ProcessingNote\r\n(includes Supervisor; Operator is excluded from thread read).",
+        "description": "Requires Staffology.Model.Authorization.Permission.View on Staffology.Model.Authorization.PermissableEntity.ProcessingNote.\r\nBureau Admin, Supervisor, Editor and Reviewer, and payroll client Approver, Editor and Reviewer may read;\r\nOperator is excluded from thread read.",
         "operationId": "GetThreadProcessingNote",
         "parameters": [
           {
@@ -60318,7 +60318,7 @@
     },
     "/employers/{employerId}/payrun/{taxYear}/{payPeriod}/{periodNumber}/processingnotes/{id}/thread/messages": {
       "post": {
-        "description": "The first message creates the conversation if one does not yet exist. Send is limited to bureau Admin,\r\nSupervisor, and Editor (Reviewer may create notes but cannot post on the thread).",
+        "description": "Send is limited to bureau Admin, Supervisor and Editor, and payroll client Approver and Editor\r\n(bureau Reviewer and payroll client Reviewer can read but cannot post on the thread).\r\nOnly bureau roles can start a conversation: the first bureau message creates it, and a payroll client\r\nreply to a note with no conversation is refused with 400.",
         "operationId": "SendThreadMessageProcessingNote",
         "parameters": [
           {
@@ -60422,7 +60422,7 @@
             "description": "Conflict"
           }
         },
-        "summary": "Send a processor message on a processing note conversation thread.",
+        "summary": "Send a message on a processing note conversation thread.",
         "tags": [
           "ProcessingNote"
         ]
