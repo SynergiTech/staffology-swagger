@@ -8369,6 +8369,91 @@
         ],
         "type": "object"
       },
+      "Contract.ImportMapperUploadAckResponse": {
+        "additionalProperties": false,
+        "description": "Response payload for Import Mapper Upload Files validation.",
+        "properties": {
+          "fileCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "fileNames": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "message": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sizeBytes": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "validatedFiles": {
+            "items": {
+              "$ref": "#/components/schemas/Contract.ImportMapperValidatedFileResponse"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "Contract.ImportMapperValidatedFileResponse": {
+        "additionalProperties": false,
+        "description": "Per-file validation outcome returned from Import Mapper upload.",
+        "properties": {
+          "errorCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "errorMessage": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fileName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "format": {
+            "nullable": true,
+            "type": "string"
+          },
+          "isValid": {
+            "type": "boolean"
+          },
+          "sizeBytes": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "Contract.InvalidSourceFieldRequest": {
+        "additionalProperties": false,
+        "description": "A field on a pay import entry whose source value could not be read.",
+        "properties": {
+          "field": {
+            "description": "The name of the field that could not be read (for example, PayAmount).",
+            "nullable": true,
+            "type": "string"
+          },
+          "issue": {
+            "$ref": "#/components/schemas/SourceValueIssue"
+          }
+        },
+        "type": "object"
+      },
       "Contract.JobErrorResponse": {
         "additionalProperties": false,
         "properties": {
@@ -9715,6 +9800,13 @@
           },
           "ignoreInitialBackPay": {
             "type": "boolean"
+          },
+          "invalidSourceFields": {
+            "items": {
+              "$ref": "#/components/schemas/Contract.InvalidSourceFieldRequest"
+            },
+            "nullable": true,
+            "type": "array"
           },
           "isAutomaticBackPay": {
             "type": "boolean"
@@ -20669,6 +20761,21 @@
         ],
         "type": "string"
       },
+      "InvalidSourceField": {
+        "additionalProperties": false,
+        "description": "A field on a pay import entry whose source value could not be read.",
+        "properties": {
+          "field": {
+            "description": "The name of the field that could not be read (for example, PayAmount).",
+            "nullable": true,
+            "type": "string"
+          },
+          "issue": {
+            "$ref": "#/components/schemas/SourceValueIssue"
+          }
+        },
+        "type": "object"
+      },
       "Invitation": {
         "additionalProperties": false,
         "description": "Invitations are used to invite other users to access an existing Employer",
@@ -26425,6 +26532,14 @@
           "ignoreInitialBackPay": {
             "description": "IgnoreInitialBackPay for imported pay lines",
             "type": "boolean"
+          },
+          "invalidSourceFields": {
+            "description": "Fields whose source value could not be read, and how; never contains values.",
+            "items": {
+              "$ref": "#/components/schemas/InvalidSourceField"
+            },
+            "nullable": true,
+            "type": "array"
           },
           "isAutomaticBackPay": {
             "description": "IsAutomaticBackPay for imported pay lines",
@@ -32252,6 +32367,14 @@
           }
         },
         "type": "object"
+      },
+      "SourceValueIssue": {
+        "enum": [
+          "NotANumber",
+          "NotABoolean",
+          "NotADate"
+        ],
+        "type": "string"
       },
       "SpinePointReport": {
         "additionalProperties": false,
@@ -53083,6 +53206,91 @@
           }
         },
         "summary": "Import Leave Asynchronously",
+        "tags": [
+          "Import"
+        ]
+      }
+    },
+    "/employers/{employerId}/import/mapper/runs/files": {
+      "post": {
+        "operationId": "CreateImportMapperRunWithFilesImport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employerId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "files": {
+                  "style": "form"
+                }
+              },
+              "schema": {
+                "properties": {
+                  "files": {
+                    "items": {
+                      "format": "binary",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contract.ImportMapperUploadAckResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contract.ImportMapperUploadAckResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contract.ImportMapperUploadAckResponse"
+                }
+              }
+            },
+            "description": "Request Timeout"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contract.ImportMapperUploadAckResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "summary": "Upload Files — validates the selected batch from the guided import mapper UI.",
         "tags": [
           "Import"
         ]
