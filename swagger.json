@@ -22603,7 +22603,8 @@
           "EUsedForNonInvestmentZoneWorker",
           "KUsedForNonInvestmentZoneWorker",
           "NUsedForNonInvestmentZoneWorker",
-          "BEITAllowForDOBBefore5thApril1961"
+          "BEITAllowForDOBBefore5thApril1961",
+          "JUsedOverStatePensionAge"
         ],
         "type": "string"
       },
