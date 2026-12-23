@@ -12661,6 +12661,26 @@
         },
         "type": "object"
       },
+      "Contract.ProcessingNoteThreadLifecycleEventItem": {
+        "additionalProperties": false,
+        "description": "A recorded open/close transition on a processing-note conversation thread.",
+        "properties": {
+          "at": {
+            "description": "When the transition occurred (UTC).",
+            "format": "date",
+            "type": "string"
+          },
+          "sequence": {
+            "description": "Order of this transition relative to thread messages and other lifecycle events (1-based).",
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ProcessingNoteThreadEventType"
+          }
+        },
+        "type": "object"
+      },
       "Contract.ProcessingNoteThreadMessageItem": {
         "additionalProperties": false,
         "description": "A single message in a processing note conversation thread.",
@@ -12722,10 +12742,27 @@
         "additionalProperties": false,
         "description": "Processing note conversation thread and its messages.",
         "properties": {
+          "closeReason": {
+            "$ref": "#/components/schemas/ProcessingNoteThreadCloseReason"
+          },
+          "closedAt": {
+            "description": "When the conversation was closed, if applicable.",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
           "eTag": {
             "description": "Cosmos entity tag for optimistic concurrency on subsequent writes.",
             "nullable": true,
             "type": "string"
+          },
+          "lifecycleEvents": {
+            "description": "Closed and reopened transitions in chronological order.",
+            "items": {
+              "$ref": "#/components/schemas/Contract.ProcessingNoteThreadLifecycleEventItem"
+            },
+            "nullable": true,
+            "type": "array"
           },
           "messages": {
             "description": "Messages in sequence order.",
@@ -31667,6 +31704,21 @@
         "enum": [
           "New",
           "Complete"
+        ],
+        "type": "string"
+      },
+      "ProcessingNoteThreadCloseReason": {
+        "enum": [
+          "LeftProcessing",
+          "ProcessorEnded",
+          "ClientEnded"
+        ],
+        "type": "string"
+      },
+      "ProcessingNoteThreadEventType": {
+        "enum": [
+          "Closed",
+          "Reopened"
         ],
         "type": "string"
       },
@@ -60339,7 +60391,7 @@
     },
     "/employers/{employerId}/payrun/{taxYear}/{payPeriod}/{periodNumber}/processingnotes/{id}/status": {
       "put": {
-        "description": "Set a ProcessingNote status.\r\nYou must have Bureau Features enabled and the payrun must be editable.",
+        "description": "Set a ProcessingNote status.\r\nYou must have Bureau Features enabled and the payrun must be editable.\r\nWhen setting Complete, an open processing-note conversation is closed automatically with a reason\r\nderived from the caller's role (processor-ended or client-ended). Already-closed threads are not changed.",
         "operationId": "SetStatusProcessingNote",
         "parameters": [
           {
@@ -60527,7 +60579,7 @@
     },
     "/employers/{employerId}/payrun/{taxYear}/{payPeriod}/{periodNumber}/processingnotes/{id}/thread/messages": {
       "post": {
-        "description": "Send is limited to bureau Admin, Supervisor and Editor, and payroll client Approver and Editor\r\n(bureau Reviewer and payroll client Reviewer can read but cannot post on the thread).\r\nOnly bureau roles can start a conversation: the first bureau message creates it, and a payroll client\r\nreply to a note with no conversation is refused with 400.",
+        "description": "Send is limited to bureau Admin, Supervisor and Editor, and payroll client Approver and Editor\r\n(bureau Reviewer and payroll client Reviewer can read but cannot post on the thread).\r\nOnly bureau roles can start a conversation: the first bureau message creates it, and a payroll client\r\nreply to a note with no conversation is refused with 400. To end a chat, send a message and then call\r\nM:Staffology.Web.Api.Controllers.ProcessingNoteController.SetThreadState(System.Guid,Staffology.Payroll.Model.PayPeriods,System.Int32,System.Nullable{Staffology.Payroll.Model.TaxYear},System.Guid,Staffology.Enums.ProcessingNoteThreadState,System.Int32) with Staffology.Enums.ProcessingNoteThreadState.Closed.",
         "operationId": "SendThreadMessageProcessingNote",
         "parameters": [
           {
@@ -60632,6 +60684,118 @@
           }
         },
         "summary": "Send a message on a processing note conversation thread.",
+        "tags": [
+          "ProcessingNote"
+        ]
+      }
+    },
+    "/employers/{employerId}/payrun/{taxYear}/{payPeriod}/{periodNumber}/processingnotes/{id}/thread/state": {
+      "put": {
+        "description": "Send `Open` to reopen a closed conversation or `Closed` to close an open one.\r\nLimited to bureau Admin, Supervisor and Editor; the pay run must be in the Processing stage.",
+        "operationId": "SetThreadStateProcessingNote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employerId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payPeriod",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PayPeriods"
+            }
+          },
+          {
+            "in": "path",
+            "name": "periodNumber",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "taxYear",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/TaxYear"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ordinal",
+            "schema": {
+              "default": 1,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessingNoteThreadState"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessingNoteThreadState"
+              }
+            },
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessingNoteThreadState"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessingNoteThreadState"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contract.ProcessingNoteThreadResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "summary": "Set the state of a processing note conversation thread.",
         "tags": [
           "ProcessingNote"
         ]
